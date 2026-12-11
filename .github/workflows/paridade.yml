@@ -28,7 +28,7 @@ jobs:
           repository: ReceitaFederal/calculadora-rtc-gerador-danfse
           ref: ${{ env.REF_OFICIAL }}
           path: oficial
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: 22
           cache: npm
