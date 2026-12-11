@@ -8,15 +8,20 @@
     "danfse": "bin/danfse.js"
   },
   "exports": {
-    ".": "./src/index.js"
+    ".": {
+      "types": "./src/index.d.ts",
+      "import": "./src/index.js",
+      "default": "./src/index.js"
+    }
   },
   "engines": {
     "node": ">=20"
   },
   "scripts": {
-    "test": "node --test \"test/*.test.js\"",
+    "test": "node --test test/danfse.test.js && npm run test:tipos",
     "comparar": "node scripts/comparar-go.mjs",
-    "prepublishOnly": "npm test"
+    "prepublishOnly": "npm test",
+    "test:tipos": "tsc -p test/tipos/tsconfig.json"
   },
   "license": "MIT",
   "dependencies": {
@@ -53,5 +58,10 @@
   "bugs": {
     "url": "https://github.com/abriciof/danfse/issues"
   },
-  "homepage": "https://github.com/abriciof/danfse#readme"
+  "homepage": "https://github.com/abriciof/danfse#readme",
+  "types": "./src/index.d.ts",
+  "devDependencies": {
+    "@types/node": "^22.20.8",
+    "typescript": "^5.9.3"
+  }
 }

@@ -21,6 +21,21 @@ const pdf = await gerarDanfse(xml, { canhoto: true }); // Buffer
 
 O XML precisa ter `<NFSe>` como raiz. DOCTYPE/ENTITY são rejeitados. Erros de entrada lançam `XmlInvalidoError`.
 
+## TypeScript e CommonJS
+
+O pacote traz as declarações de tipo (`src/index.d.ts`), verificadas em modo estrito (`npm run test:tipos`).
+
+```ts
+import { gerarDanfse, XmlInvalidoError, type GerarDanfseOpcoes } from '@abriciof/danfse';
+
+const opcoes: GerarDanfseOpcoes = { stc: 2, canhoto: false };
+const pdf: Buffer = await gerarDanfse(xml, opcoes);
+```
+
+O pacote é **ESM**. Em projeto TypeScript use `"module": "nodenext"` (ou `esnext` com um bundler). Em CommonJS,
+`require('@abriciof/danfse')` funciona no Node 20.19+ e 22.12+; em versões anteriores use `await import('@abriciof/danfse')`.
+O XML pode ser `string`, `Buffer` ou `Uint8Array`.
+
 ## CLI
 
 ```bash

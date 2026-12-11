@@ -129,7 +129,7 @@ export function lerNFSe(entrada, { maxBytes } = {}) {
     }
     limite = maxBytes;
   }
-  let xml = Buffer.isBuffer(entrada) ? entrada.toString('utf8') : String(entrada ?? '');
+  let xml = entrada instanceof Uint8Array ? Buffer.from(entrada.buffer, entrada.byteOffset, entrada.byteLength).toString('utf8') : String(entrada ?? '');
   xml = xml.replace(/^\uFEFF/, '').replace(/\r\n?/g, '\n'); // BOM e quebras de linha normalizadas, como o decodificador XML
   if (xml.trim() === '') throw new XmlInvalidoError('input XML is empty');
   if (Buffer.byteLength(xml) > limite) throw new XmlInvalidoError(`input exceeds maximum size of ${limite} bytes`);
