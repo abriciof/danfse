@@ -1,0 +1,34 @@
+name: Bug
+description: O PDF gerado está diferente do esperado ou a geração falhou
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **Não anexe XMLs reais.** Eles têm dados fiscais de terceiros. Troque CNPJ/CPF, nomes, endereços e a chave de acesso por valores fictícios, e reduza o XML ao mínimo que reproduz o problema.
+  - type: textarea
+    id: o-que-aconteceu
+    attributes:
+      label: O que aconteceu
+      description: Diga o que você esperava e o que saiu. Se o gerador oficial da Receita (Go) produz um resultado diferente, diga isso.
+    validations:
+      required: true
+  - type: textarea
+    id: xml
+    attributes:
+      label: XML mínimo (anonimizado)
+      render: xml
+    validations:
+      required: true
+  - type: textarea
+    id: opcoes
+    attributes:
+      label: Opções usadas
+      placeholder: "gerarDanfse(xml, { stc: 2, canhoto: false })"
+  - type: input
+    id: versoes
+    attributes:
+      label: Versão do pacote e do Node
+      placeholder: "@abriciof/danfse 0.1.0, Node 22.11"
+    validations:
+      required: true

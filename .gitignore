@@ -1,0 +1,10 @@
+node_modules/
+*.tgz
+npm-debug.log*
+.DS_Store
+.env*
+# XMLs e PDFs reais nunca entram no repositório (dados fiscais de terceiros)
+/tmp/
+/saida/
+*.pdf
+!test/fixtures/**/*.pdf

@@ -1,0 +1,51 @@
+# Compara o PDF gerado aqui com o do gerador oficial da Receita Federal (Go), nas fixtures fictícias.
+# Falha se o texto, a posição das palavras (> 0,6 pt) ou os pixels (> 0,3%) divergirem.
+name: Paridade com o gerador oficial
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      ref_oficial:
+        description: 'Tag ou commit do ReceitaFederal/calculadora-rtc-gerador-danfse'
+        default: '1.0.0'
+
+permissions:
+  contents: read
+
+env:
+  REF_OFICIAL: ${{ inputs.ref_oficial || '1.0.0' }}
+
+jobs:
+  paridade:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: ReceitaFederal/calculadora-rtc-gerador-danfse
+          ref: ${{ env.REF_OFICIAL }}
+          path: oficial
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Dependências do sistema (poppler)
+        run: sudo apt-get update && sudo apt-get install -y poppler-utils
+      - run: npm ci
+      - name: Subir o gerador oficial (Docker)
+        run: |
+          docker build -t danfse-oficial oficial
+          docker run -d --rm --name oficial -p 18080:8080 danfse-oficial
+          for i in $(seq 1 30); do
+            curl -s -o /dev/null localhost:18080/ && break
+            sleep 1
+          done
+      - name: Comparar (normal, cancelada, substituída, sem canhoto)
+        run: |
+          npm run comparar -- test/fixtures/paridade/*.xml
+          npm run comparar -- --stc 1 test/fixtures/paridade/0*.xml
+          npm run comparar -- --stc 2 test/fixtures/paridade/0*.xml
+          npm run comparar -- --sem-canhoto test/fixtures/paridade/0*.xml

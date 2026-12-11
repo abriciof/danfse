@@ -1,0 +1,18 @@
+name: Sugestão
+description: Ideia de melhoria ou nova funcionalidade
+labels: [enhancement]
+body:
+  - type: textarea
+    id: problema
+    attributes:
+      label: Qual problema isso resolve
+    validations:
+      required: true
+  - type: textarea
+    id: proposta
+    attributes:
+      label: Como você imagina
+  - type: markdown
+    attributes:
+      value: |
+        O layout do DANFSe é definido pela Nota Técnica SE/CGNFS-e nº 008/2026 e pelo gerador oficial. Mudanças de layout só entram se acompanharem a especificação oficial.

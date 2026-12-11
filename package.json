@@ -1,0 +1,57 @@
+{
+  "name": "@abriciof/danfse",
+  "version": "0.1.0",
+  "description": "Gerador do DANFSe (PDF) da NFS-e Nacional em Node.js. Port do gerador oficial da Receita Federal (NT 008/2026 v1.02, DANFSe v2.0)",
+  "type": "module",
+  "main": "src/index.js",
+  "bin": {
+    "danfse": "bin/danfse.js"
+  },
+  "exports": {
+    ".": "./src/index.js"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "test": "node --test \"test/*.test.js\"",
+    "comparar": "node scripts/comparar-go.mjs",
+    "prepublishOnly": "npm test"
+  },
+  "license": "MIT",
+  "dependencies": {
+    "fast-xml-parser": "^5.12.1",
+    "pdfkit": "^0.17.2",
+    "qrcode": "^1.5.4"
+  },
+  "files": [
+    "src",
+    "bin",
+    "assets",
+    "data",
+    "LICENSE",
+    "NOTICE.md",
+    "README.md"
+  ],
+  "keywords": [
+    "nfse",
+    "danfse",
+    "nfs-e",
+    "nota fiscal de serviço",
+    "pdf",
+    "receita federal",
+    "nt 008"
+  ],
+  "publishConfig": {
+    "access": "public"
+  },
+  "author": "Fabrício Guimarães",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/abriciof/danfse.git"
+  },
+  "bugs": {
+    "url": "https://github.com/abriciof/danfse/issues"
+  },
+  "homepage": "https://github.com/abriciof/danfse#readme"
+}
