@@ -2,8 +2,11 @@
 
 Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/); versionamento semântico.
 
-## [Não lançado]
+## [0.2.0]
 
+- Funciona no navegador: sem `Buffer`, `fs` ou `process`. Novas funções `definirLocalidades(dados)` e `definirLogo(bytes)` entregam o catálogo de municípios e o logotipo (no Node continuam sendo lidos do pacote). No navegador `gerarDanfse` resolve com `Uint8Array`.
+- `exports` agora inclui `data/localidades.json` e `assets/logo-nfse.png`.
+- O limite de tamanho do XML conta bytes em UTF-8 (antes dependia de `Buffer`; o resultado é o mesmo).
 - Declarações de tipo TypeScript (`types` e `exports`), com teste de tipos em modo estrito no CI.
 - O XML de entrada agora também aceita `Uint8Array`.
 

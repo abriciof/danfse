@@ -2,8 +2,9 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import {
-  gerarDanfse, prepararNFSe, apresentar, SITUACAO, XmlInvalidoError,
+  gerarDanfse, prepararNFSe, apresentar, SITUACAO, XmlInvalidoError, definirLocalidades,
 } from '../src/index.js';
+import { buscarMunicipio } from '../src/localidades.js';
 import * as f from '../src/format.js';
 import { paraWinAnsi } from '../src/render.js';
 import { sanitizarAmpersand, decodificarReferenciasNumericas } from '../src/parse.js';
@@ -101,6 +102,29 @@ test('aceita string, Buffer, BOM e CRLF', async () => {
   const a = await gerarDanfse(texto);
   const b = await gerarDanfse(`﻿${texto.replaceAll('\n', '\r\n')}`);
   assert.deepEqual(a, b);
+});
+
+test('aceita Uint8Array puro (sem Buffer), como no navegador', async () => {
+  const puro = new Uint8Array(xml); // cópia: já não é um Buffer
+  assert.equal(Buffer.isBuffer(puro), false);
+  assert.deepEqual(await gerarDanfse(puro), await gerarDanfse(xml));
+});
+
+test('o limite de tamanho conta bytes em UTF-8, não caracteres', async () => {
+  const xmlGrande = `<NFSe>${'ç'.repeat(600)}</NFSe>`; // ~620 caracteres, ~1.220 bytes
+  await assert.rejects(gerarDanfse(xmlGrande, { maxBytes: 1000 }), (e) => e instanceof XmlInvalidoError && /exceeds maximum size/.test(e.message));
+});
+
+test('definirLocalidades troca o catálogo de municípios (necessário no navegador)', () => {
+  const real = JSON.parse(readFileSync(new URL('../data/localidades.json', import.meta.url), 'utf8'));
+  try {
+    definirLocalidades({ estados: [{ codigo: '99', sigla: 'ZZ' }], municipios: [{ codigo: '9999999', nome: 'Cidade Teste', ufCodigo: '99' }] });
+    assert.deepEqual(buscarMunicipio('9999999'), { nome: 'Cidade Teste', uf: 'ZZ' });
+    assert.equal(buscarMunicipio(real.municipios[0].codigo), null, 'o catálogo anterior foi substituído');
+  } finally {
+    definirLocalidades(real); // devolve o catálogo real para os demais testes
+  }
+  assert.equal(buscarMunicipio(real.municipios[0].codigo).nome, real.municipios[0].nome);
 });
 
 test('rejeita entradas inválidas', async () => {

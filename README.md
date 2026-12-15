@@ -36,6 +36,25 @@ O pacote é **ESM**. Em projeto TypeScript use `"module": "nodenext"` (ou `esnex
 `require('@abriciof/danfse')` funciona no Node 20.19+ e 22.12+; em versões anteriores use `await import('@abriciof/danfse')`.
 O XML pode ser `string`, `Buffer` ou `Uint8Array`.
 
+## No navegador
+
+Desde a 0.2.0 o mesmo código gera o PDF no navegador (sem servidor). Lá não há sistema de arquivos, então o aplicativo
+entrega o catálogo de municípios e o logotipo, e o bundler precisa usar a versão *standalone* do `pdfkit`.
+
+```ts
+import { gerarDanfse, definirLocalidades, definirLogo } from '@abriciof/danfse';
+import localidades from '@abriciof/danfse/data/localidades.json';
+import logoUrl from '@abriciof/danfse/assets/logo-nfse.png?url'; // sintaxe do Vite
+
+definirLocalidades(localidades);
+definirLogo(await (await fetch(logoUrl)).arrayBuffer());
+const pdf = await gerarDanfse(xml); // Uint8Array no navegador (Buffer no Node)
+```
+
+Exemplo com Vite: `resolve.alias: [{ find: /^pdfkit$/, replacement: 'pdfkit/js/pdfkit.standalone.js' }]` e `build.target: 'es2022'`.
+O catálogo tem cerca de 500 KB; carregue o gerador sob demanda (`import()`) para não pesar a primeira tela.
+Conferido: o PDF gerado no navegador é idêntico, pixel a pixel, ao gerado no Node.
+
 ## CLI
 
 ```bash

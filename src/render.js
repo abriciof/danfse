@@ -8,6 +8,21 @@ import { L } from './labels.js';
 import * as g from './layout.js';
 
 const LOGO = new URL('../assets/logo-nfse.png', import.meta.url);
+let logoPersonalizado = null;
+
+/** Entrega os bytes do logotipo (obrigatório no navegador; no Node é lido do pacote). */
+export function definirLogo(bytes) {
+  logoPersonalizado = ArrayBuffer.isView(bytes) ? bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength) : bytes;
+}
+
+/** Junta os pedaços do PDF: Buffer no Node, Uint8Array no navegador. */
+function juntar(partes) {
+  if (typeof Buffer !== 'undefined') return Buffer.concat(partes);
+  const saida = new Uint8Array(partes.reduce((n, p) => n + p.length, 0));
+  let deslocamento = 0;
+  for (const p of partes) { saida.set(p, deslocamento); deslocamento += p.length; }
+  return saida;
+}
 const ELLIPSIS = '...';
 const ASCENT_HELVETICA = 0.718; // Ascender do AFM Helvetica / Helvetica-Bold
 
@@ -312,7 +327,7 @@ export class Renderer {
 
   cabecalho(doc) {
     this.p.rectFilled(g.bodyLeft(), g.topToPDFY(0.30 + 1.16), g.cm(20.40), g.cm(1.16), g.grayHeaderRGB);
-    this.p.image(LOGO, g.cm(0.49), g.topToPDFY(0.44 + 0.85), g.cm(4.00), g.cm(0.85));
+    this.p.image(logoPersonalizado ?? LOGO, g.cm(0.49), g.topToPDFY(0.44 + 0.85), g.cm(4.00), g.cm(0.85));
     this.centerText(L.danfseVersao, 5.41 * g.cmPt, 0.35, 10.19 * g.cmPt, g.titleSizePt + 2, this.bold);
     this.centerText(L.documentoAuxiliar, 5.41 * g.cmPt, 0.65, 10.19 * g.cmPt, g.titleSizePt + 2, this.bold);
     if (doc.cabecalho.tipoAmbiente === 'Homologação') {
@@ -555,7 +570,7 @@ function sanitizarDocumento(valor, chave = '') {
 
 /**
  * Renderiza o documento de apresentação em PDF.
- * @returns {Promise<Buffer>}
+ * @returns {Promise<Buffer|Uint8Array>} Buffer no Node, Uint8Array no navegador
  */
 export function renderizar(documento) {
   return new Promise((resolve, reject) => {
@@ -568,7 +583,7 @@ export function renderizar(documento) {
     });
     const partes = [];
     doc.on('data', (c) => partes.push(c));
-    doc.on('end', () => resolve(Buffer.concat(partes)));
+    doc.on('end', () => resolve(juntar(partes)));
     doc.on('error', reject);
     try {
       new Renderer(new Pagina(doc)).pagina(sanitizarDocumento(documento));

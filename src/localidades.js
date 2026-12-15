@@ -1,15 +1,33 @@
 // Catálogo IBGE de municípios/UF (dados em data/localidades.json, gerado pelo repositório oficial).
-import { readFileSync } from 'node:fs';
+// No Node o arquivo é lido sozinho. No navegador não há sistema de arquivos: o aplicativo importa o JSON
+// (`@abriciof/danfse/data/localidades.json`) e entrega com `definirLocalidades()` antes de gerar o PDF.
+
+let leitorNode = null;
+try {
+  const fs = await import('node:fs');
+  if (typeof fs.readFileSync === 'function') leitorNode = () => fs.readFileSync(new URL('../data/localidades.json', import.meta.url), 'utf8');
+} catch {
+  // navegador (ou bundler sem Node): segue sem leitor
+}
 
 let cache;
 
+function montar(dados) {
+  return {
+    estados: new Map(dados.estados.map((e) => [e.codigo, e])),
+    municipios: new Map(dados.municipios.map((m) => [m.codigo, m])),
+  };
+}
+
+/** Entrega o catálogo já carregado (obrigatório no navegador; opcional no Node). */
+export function definirLocalidades(dados) {
+  cache = montar(dados);
+}
+
 function carregar() {
   if (!cache) {
-    const dados = JSON.parse(readFileSync(new URL('../data/localidades.json', import.meta.url), 'utf8'));
-    cache = {
-      estados: new Map(dados.estados.map((e) => [e.codigo, e])),
-      municipios: new Map(dados.municipios.map((m) => [m.codigo, m])),
-    };
+    if (!leitorNode) throw new Error('Catálogo de municípios não carregado: chame definirLocalidades(dados) antes de gerar o PDF.');
+    cache = montar(JSON.parse(leitorNode()));
   }
   return cache;
 }

@@ -116,6 +116,8 @@ function lerPessoa(p, { comEnd }) {
   return base;
 }
 
+const bytesUtf8 = (texto) => new TextEncoder().encode(texto).length;
+
 /**
  * Converte o XML (string/Buffer) em modelo. Valida tamanho, DTD e raiz <NFSe>.
  * @param {string|Buffer} entrada
@@ -129,12 +131,13 @@ export function lerNFSe(entrada, { maxBytes } = {}) {
     }
     limite = maxBytes;
   }
-  let xml = entrada instanceof Uint8Array ? Buffer.from(entrada.buffer, entrada.byteOffset, entrada.byteLength).toString('utf8') : String(entrada ?? '');
+  // Sem Buffer: o mesmo código roda no navegador. `ignoreBOM` mantém o BOM, como o Buffer.toString('utf8') fazia.
+  let xml = entrada instanceof Uint8Array ? new TextDecoder('utf-8', { ignoreBOM: true }).decode(entrada) : String(entrada ?? '');
   xml = xml.replace(/^\uFEFF/, '').replace(/\r\n?/g, '\n'); // BOM e quebras de linha normalizadas, como o decodificador XML
   if (xml.trim() === '') throw new XmlInvalidoError('input XML is empty');
-  if (Buffer.byteLength(xml) > limite) throw new XmlInvalidoError(`input exceeds maximum size of ${limite} bytes`);
+  if (bytesUtf8(xml) > limite) throw new XmlInvalidoError(`input exceeds maximum size of ${limite} bytes`);
   xml = sanitizarAmpersand(xml);
-  if (Buffer.byteLength(xml) > limite) throw new XmlInvalidoError(`sanitized input exceeds maximum size of ${limite} bytes`);
+  if (bytesUtf8(xml) > limite) throw new XmlInvalidoError(`sanitized input exceeds maximum size of ${limite} bytes`);
   rejeitarDtdEEntidades(xml);
   xml = decodificarReferenciasNumericas(xml);
 

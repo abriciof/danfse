@@ -24,6 +24,7 @@ export type EntradaXml = string | Uint8Array;
  * @throws {XmlInvalidoError} XML vazio, grande demais, malformado, com DOCTYPE/ENTITY ou raiz diferente de NFSe
  * @throws {RangeError} `stc` ou `situacao` inválidos
  */
+/** No Node resolve com `Buffer`; no navegador, com um `Uint8Array` (use-o como bytes do PDF). */
 export function gerarDanfse(xml: EntradaXml, opcoes?: GerarDanfseOpcoes): Promise<Buffer>;
 
 export class XmlInvalidoError extends Error {
@@ -49,3 +50,10 @@ export type DocumentoDanfse = Record<string, any>;
 export function prepararNFSe(xml: EntradaXml, situacao?: Situacao, opcoes?: { maxBytes?: number }): NFSePreparada;
 export function apresentar(nota: NFSePreparada): DocumentoDanfse;
 export function renderizar(documento: DocumentoDanfse): Promise<Buffer>;
+
+// ---- Uso no navegador ----
+
+/** Entrega o catálogo de municípios (conteúdo de `@abriciof/danfse/data/localidades.json`). Obrigatório no navegador. */
+export function definirLocalidades(dados: { estados: unknown[]; municipios: unknown[] }): void;
+/** Entrega os bytes do logotipo (`@abriciof/danfse/assets/logo-nfse.png`). Obrigatório no navegador. */
+export function definirLogo(bytes: ArrayBuffer | Uint8Array): void;

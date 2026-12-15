@@ -3,9 +3,10 @@
 // (github.com/ReceitaFederal/calculadora-rtc-gerador-danfse, MIT), NT SE/CGNFS-e 008/2026 v1.02.
 import { prepararNFSe, SITUACAO, situacaoPorSTC } from './prepare.js';
 import { apresentar } from './present.js';
-import { renderizar } from './render.js';
+import { renderizar, definirLogo } from './render.js';
+import { definirLocalidades } from './localidades.js';
 
-export { SITUACAO, situacaoPorSTC, prepararNFSe, apresentar, renderizar };
+export { SITUACAO, situacaoPorSTC, prepararNFSe, apresentar, renderizar, definirLogo, definirLocalidades };
 export { XmlInvalidoError } from './parse.js';
 
 /**

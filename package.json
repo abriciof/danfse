@@ -1,6 +1,6 @@
 {
   "name": "@abriciof/danfse",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Gerador do DANFSe (PDF) da NFS-e Nacional em Node.js. Port do gerador oficial da Receita Federal (NT 008/2026 v1.02, DANFSe v2.0)",
   "type": "module",
   "main": "src/index.js",
@@ -12,7 +12,10 @@
       "types": "./src/index.d.ts",
       "import": "./src/index.js",
       "default": "./src/index.js"
-    }
+    },
+    "./data/localidades.json": "./data/localidades.json",
+    "./assets/logo-nfse.png": "./assets/logo-nfse.png",
+    "./package.json": "./package.json"
   },
   "engines": {
     "node": ">=20"
